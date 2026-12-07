@@ -28,26 +28,30 @@ public class NewsPage extends Page {
         sv.addView(root, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
 
+        LinearLayout hero = Ui.hero(c, "公告", "服务器动态与状态");
+        root.addView(hero, Ui.lpW(ViewGroup.LayoutParams.WRAP_CONTENT));
+
         statusCard = Ui.col(c);
         statusCard.setBackground(Ui.glassStrong(18));
         Ui.pad(statusCard, c, 14, 12, 14, 12);
         root.addView(statusCard, Ui.lpW(ViewGroup.LayoutParams.WRAP_CONTENT));
         renderStatusLoading();
 
-        LinearLayout head = Ui.row(c);
-        head.setPadding(0, Ui.dp(c, 14), 0, Ui.dp(c, 6));
-        head.addView(Ui.tv(c, "服务器公告", 15, Ui.TEXT, true));
-        head.addView(new View(c), new LinearLayout.LayoutParams(0, 1, 1f));
-        TextView refresh = Ui.ghostButton(c, "刷新");
-        head.addView(refresh);
-        refresh.setOnClickListener(new View.OnClickListener() {
+        LinearLayout secRow = Ui.section(c, "▤", "服务器公告", "");
+        root.addView(secRow, Ui.lpW(ViewGroup.LayoutParams.WRAP_CONTENT));
+        TextView refreshBtn = Ui.ghostButton(c, "刷新");
+        LinearLayout refreshWrap = Ui.row(c);
+        refreshWrap.setPadding(0, 0, Ui.dp(c, 20), 0);
+        refreshWrap.addView(new View(c), new LinearLayout.LayoutParams(0, 1, 1f));
+        refreshWrap.addView(refreshBtn);
+        root.addView(refreshWrap, Ui.lpW(ViewGroup.LayoutParams.WRAP_CONTENT));
+        refreshBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 loaded = false;
                 load();
             }
         });
-        root.addView(head, Ui.lpW(ViewGroup.LayoutParams.WRAP_CONTENT));
 
         newsList = Ui.col(c);
         root.addView(newsList, Ui.lpW(ViewGroup.LayoutParams.WRAP_CONTENT));

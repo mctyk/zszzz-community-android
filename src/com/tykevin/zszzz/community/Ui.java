@@ -7,32 +7,33 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.FrameLayout;
 import android.widget.Toast;
 
-/** 深空玻璃主题组件 */
+/** 深色 + 墨绿：大圆角、大标题、药丸导航 */
 public class Ui {
 
     // 文字
-    public static final int TEXT = 0xFFEAF3FF;       // 主文字
-    public static final int TEXT2 = 0xFFD5E6F5;      // 正文
-    public static final int SUB = 0xFF9FC0DC;        // 次要
-    public static final int DIM = 0xFF6E90AE;        // 更弱
-    // 强调
-    public static final int ACCENT = 0xFF5FD3A8;     // 绿松石
-    public static final int ACCENT2 = 0xFF67AAFF;    // 蓝
-    public static final int BLUE = 0xFF67AAFF;
-    public static final int GREEN = 0xFF5FD3A8;
-    public static final int DANGER = 0xFFFF7A7A;
-    // 底色
-    public static final int BG0 = 0xFF0D1420;
-    public static final int BG1 = 0xFF16233A;
-    public static final int CARD = 0x14FFFFFF;
-    public static final int CARD_STRONG = 0x1FFFFFFF;
-    public static final int BORDER = 0x1AFFFFFF;
-    public static final int FIELD = 0x0FFFFFFF;
+    public static final int TEXT = 0xFFF2F5F3;
+    public static final int TEXT2 = 0xFFDDE5E0;
+    public static final int SUB = 0xFF8C9992;
+    public static final int DIM = 0xFF6E7B75;
+    // 色
+    public static final int ACCENT = 0xFF4E8A6A;      // 提亮的墨绿（按钮/选中）
+    public static final int ACCENT_DEEP = 0xFF2F6249; // 深墨绿
+    public static final int ACCENT_SOFT = 0xFF8FC7A9; // 浅绿文字
+    public static final int BLUE = 0xFF7FA8D0;
+    public static final int GREEN = 0xFF4E8A6A;
+    public static final int DANGER = 0xFFFF8A8A;
+    // 底色（三层递进）
+    public static final int BG0 = 0xFF0B0B0D;
+    public static final int CARD = 0xFF141519;
+    public static final int CARD2 = 0xFF111216;
+    public static final int FIELD = 0xFF16181C;
+    public static final int LINE = 0xFF1B1D22;
+    public static final int BUBBLE = 0xFF17191D;
 
     public static float density = 3f;
 
@@ -64,25 +65,32 @@ public class Ui {
     }
 
     public static GradientDrawable grad(int c1, int c2, float radiusDp) {
-        GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{c1, c2});
+        GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{c1, c2});
         d.setGradientType(GradientDrawable.LINEAR_GRADIENT);
         d.setCornerRadius(px(radiusDp));
         return d;
     }
 
+    /** 卡片：深色底 + 26dp 大圆角 */
+    public static GradientDrawable card() {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(CARD);
+        d.setCornerRadius(px(26));
+        return d;
+    }
+
     public static GradientDrawable glass(float radiusDp) {
-        GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{0x14FFFFFF, 0x0AFFFFFF});
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(CARD);
         d.setCornerRadius(px(radiusDp));
-        d.setStroke(1, 0x14FFFFFF);
         return d;
     }
 
     public static GradientDrawable glassStrong(float radiusDp) {
-        GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{0x1FFFFFFF, 0x12FFFFFF});
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(CARD);
         d.setCornerRadius(px(radiusDp));
-        d.setStroke(1, 0x24FFFFFF);
+        d.setStroke(1, LINE);
         return d;
     }
 
@@ -103,44 +111,109 @@ public class Ui {
         return tv(c, text, 12, SUB, false);
     }
 
+    /** 页面顶部大标题 + 副标题 */
+    public static LinearLayout hero(Context c, String title, String subtitle) {
+        LinearLayout box = col(c);
+        box.setPadding(dp(c, 20), dp(c, 10), dp(c, 20), dp(c, 2));
+        TextView t = tv(c, title, 30, TEXT, true);
+        t.setLetterSpacing(-0.02f);
+        box.addView(t);
+        if (subtitle != null && subtitle.length() > 0) {
+            TextView s = tv(c, subtitle, 12.5f, SUB, false);
+            s.setPadding(0, dp(c, 4), 0, 0);
+            box.addView(s);
+        }
+        return box;
+    }
+
+    /** 分区标题：小圆角方块图标 + 粗体标题 + 右侧操作 */
+    public static LinearLayout section(Context c, String glyph, String title, String action) {
+        LinearLayout row = row(c);
+        row.setPadding(dp(c, 20), dp(c, 18), dp(c, 20), dp(c, 8));
+        TextView chip = tv(c, glyph, 12, ACCENT_SOFT, false);
+        chip.setGravity(Gravity.CENTER);
+        chip.setBackground(fill(0xFF1C1F23, 8));
+        row.addView(chip, new LinearLayout.LayoutParams(dp(c, 24), dp(c, 24)));
+        TextView t = tv(c, title, 15, TEXT, true);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        tlp.leftMargin = dp(c, 9);
+        row.addView(t, tlp);
+        if (action != null && action.length() > 0) {
+            row.addView(new View(c), new LinearLayout.LayoutParams(0, 1, 1f));
+            TextView a = tv(c, action, 11.5f, 0xFF5F8C73, true);
+            row.addView(a);
+        }
+        return row;
+    }
+
+    /** 搜索框（药丸） */
+    public static LinearLayout searchBox(Context c, String hint) {
+        LinearLayout box = row(c);
+        box.setBackground(fill(FIELD, 26));
+        box.setPadding(dp(c, 18), 0, dp(c, 18), 0);
+        TextView ic = tv(c, "⌕", 16, SUB, true);
+        box.addView(ic);
+        TextView h = tv(c, hint, 13.5f, DIM, false);
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        hlp.leftMargin = dp(c, 10);
+        box.addView(h, hlp);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(c, 52));
+        box.setLayoutParams(lp);
+        return box;
+    }
+
     public static TextView pill(Context c, String text, int fg, int bg) {
         TextView t = tv(c, text, 10.5f, fg, true);
-        t.setBackground(fill(bg, 7));
-        t.setPadding(dp(c, 8), dp(c, 3), dp(c, 8), dp(c, 3));
+        t.setBackground(fill(bg, 20));
+        t.setPadding(dp(c, 9), dp(c, 3), dp(c, 9), dp(c, 3));
         t.setGravity(Gravity.CENTER);
         return t;
     }
 
+    /** 主按钮：墨绿渐变 + 深色字 */
     public static TextView primaryButton(Context c, String text) {
-        TextView t = tv(c, text, 14, 0xFF061712, true);
-        t.setBackground(grad(0xFF5FD3A8, 0xFF35A98A, 12));
+        TextView t = tv(c, text, 14, 0xFFF4FBF7, true);
+        t.setBackground(grad(0xFF4E8A6A, 0xFF2F6249, 22));
         t.setGravity(Gravity.CENTER);
-        t.setPadding(dp(c, 18), dp(c, 11), dp(c, 18), dp(c, 11));
+        t.setPadding(dp(c, 18), dp(c, 12), dp(c, 18), dp(c, 12));
         t.setClickable(true);
         t.setFocusable(true);
         return t;
     }
 
     public static TextView ghostButton(Context c, String text) {
-        TextView t = tv(c, text, 13, ACCENT, true);
-        GradientDrawable d = fill(0x1F5FD3A8, 10);
-        d.setStroke(1, 0x595FD3A8);
+        TextView t = tv(c, text, 13, ACCENT_SOFT, true);
+        GradientDrawable d = fill(0xFF1E3A2D, 18);
         t.setBackground(d);
         t.setGravity(Gravity.CENTER);
-        t.setPadding(dp(c, 14), dp(c, 9), dp(c, 14), dp(c, 9));
+        t.setPadding(dp(c, 15), dp(c, 10), dp(c, 15), dp(c, 10));
         t.setClickable(true);
         return t;
     }
 
+    /** 头像方块（圆角 14dp） */
     public static TextView avatar(Context c, String name, int sizeDp, boolean member) {
         String ch = "?";
         if (name != null && name.trim().length() > 0) {
             ch = name.trim().substring(0, 1).toUpperCase();
         }
-        TextView t = tv(c, ch, sizeDp * 0.42f, 0xFF04140E, true);
+        TextView t = tv(c, ch, sizeDp * 0.4f, 0xFF07130D, true);
         t.setGravity(Gravity.CENTER);
-        t.setBackground(grad(member ? 0xFF5FD3A8 : 0xFF67AAFF, member ? 0xFF35A98A : 0xFF4A86E8, sizeDp / 2f));
+        t.setBackground(grad(member ? 0xFF5CA983 : 0xFF7FA8D0, member ? 0xFF2F6249 : 0xFF3E6E93, sizeDp * 0.34f));
         t.setLayoutParams(new LinearLayout.LayoutParams(dp(c, sizeDp), dp(c, sizeDp)));
+        return t;
+    }
+
+    /** 悬浮按钮（54dp 圆角方） */
+    public static TextView fab(Context c, String glyph) {
+        TextView t = tv(c, glyph, 22, 0xFFEAF7F0, false);
+        t.setGravity(Gravity.CENTER);
+        t.setBackground(grad(0xFF4E8A6A, 0xFF2F6249, 19));
+        t.setElevation(dp(c, 8));
+        t.setClickable(true);
+        t.setLayoutParams(new FrameLayout.LayoutParams(dp(c, 54), dp(c, 54)));
         return t;
     }
 
@@ -182,7 +255,7 @@ public class Ui {
 
     public static void divider(Context c, LinearLayout parent, float padH) {
         View v = new View(c);
-        v.setBackgroundColor(0x14FFFFFF);
+        v.setBackgroundColor(LINE);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 Math.max(1, dp(c, 0.7f)));
         lp.leftMargin = dp(c, padH);
@@ -193,7 +266,6 @@ public class Ui {
 
     /** 顶部加载进度条：快速涨到 99%，数据到位后跑满再淡出 */
     public static class Prog {
-        private final Context c;
         private final LinearLayout root;
         private final FrameLayout track;
         private final View fill;
@@ -217,19 +289,15 @@ public class Ui {
         };
 
         public Prog(Context c) {
-            this.c = c;
             root = new LinearLayout(c);
             root.setOrientation(LinearLayout.VERTICAL);
-            int ph = dp(c, 2.5f);
             track = new FrameLayout(c);
-            GradientDrawable td = fill(0x1AFFFFFF, 2);
-            track.setBackground(td);
+            track.setBackground(fill(0xFF1C1F23, 2));
             fill = new View(c);
-            GradientDrawable fd = grad(0xFF5FD3A8, 0xFF67AAFF, 2);
-            fill.setBackground(fd);
+            fill.setBackground(grad(0xFF4E8A6A, 0xFF8FC7A9, 2));
             track.addView(fill, new FrameLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT));
-            root.addView(track, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ph));
-            root.setPadding(dp(c, 16), 0, dp(c, 16), 0);
+            root.addView(track, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(c, 2.5f)));
+            root.setPadding(dp(c, 20), 0, dp(c, 20), 0);
             root.setVisibility(View.GONE);
         }
 
@@ -238,7 +306,6 @@ public class Ui {
         }
 
         private void render() {
-            if (track == null) return;
             final int w = track.getWidth();
             if (w <= 0) {
                 track.post(new Runnable() {
@@ -255,7 +322,6 @@ public class Ui {
             fill.setLayoutParams(lp);
         }
 
-        /** 开始一次加载 */
         public void begin() {
             active++;
             if (shown < 5) shown = 5;
@@ -270,11 +336,9 @@ public class Ui {
             }
         }
 
-        /** 一次加载结束 */
         public void finish() {
             if (active > 0) active--;
             if (active > 0) {
-                // 还有别的加载在跑：回到低位重新涨
                 if (shown > 90) shown = 12;
                 render();
                 if (!running) {
@@ -296,7 +360,8 @@ public class Ui {
                         render();
                         return;
                     }
-                    android.animation.ObjectAnimator anim = android.animation.ObjectAnimator.ofFloat(root, "alpha", 1f, 0f);
+                    android.animation.ObjectAnimator anim =
+                            android.animation.ObjectAnimator.ofFloat(root, "alpha", 1f, 0f);
                     anim.setDuration(220);
                     anim.addListener(new android.animation.AnimatorListenerAdapter() {
                         @Override
@@ -318,7 +383,7 @@ public class Ui {
         }
     }
 
-    /** 防连点：请求期间锁住，成功后还有 900ms 冷却 */
+    /** 防连点 */
     public static class Busy {
         private boolean on = false;
         private long last = 0;
@@ -337,7 +402,6 @@ public class Ui {
         }
     }
 
-    /** 提交按钮的忙碌态 */
     public static void btn(TextView b, boolean busy, String busyText, String normalText) {
         if (b == null) return;
         b.setEnabled(!busy);

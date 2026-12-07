@@ -29,7 +29,7 @@ public class MainActivity extends Activity {
     private final LinearLayout[] navItems = new LinearLayout[5];
     private final android.widget.ImageView[] navIcons = new android.widget.ImageView[5];
     private final TextView[] navLabels = new TextView[5];
-    private final String[] tabNames = {"聊天", "论坛", "公告", "消息", "我的"};
+    private final String[] tabNames = {"首页", "论坛", "公告", "消息", "我的"};
 
     private Page[] pages;
     private int cur = -1;
@@ -46,7 +46,7 @@ public class MainActivity extends Activity {
         setContentView(buildShell());
 
         pages = new Page[]{
-                new ChatPage(this),
+                new HomePage(this),
                 new ForumPage(this),
                 new NewsPage(this),
                 new NotifyPage(this),
@@ -76,31 +76,7 @@ public class MainActivity extends Activity {
         root.setFitsSystemWindows(true);
         root.setPadding(0, statusBarHeight(), 0, 0);
 
-        LinearLayout head = Ui.row(this);
-        Ui.pad(head, this, 18, 10, 18, 6);
-
-        LinearLayout brand = Ui.row(this);
-        View dot = new View(this);
-        dot.setBackground(Ui.grad(Ui.BLUE, Ui.GREEN, 6));
-        brand.addView(dot, new LinearLayout.LayoutParams(Ui.dp(this, 12), Ui.dp(this, 12)));
-        LinearLayout titleCol = Ui.col(this);
-        titleCol.setPadding(Ui.dp(this, 9), 0, 0, 0);
-        TextView t1 = Ui.title(this, "无名小服 · 社区");
-        t1.setTextSize(17);
-        TextView t2 = Ui.tv(this, "UNNAMED SERVER", 9.5f, 0x99C7DCF2, true);
-        t2.setLetterSpacing(0.18f);
-        titleCol.addView(t1);
-        titleCol.addView(t2);
-        brand.addView(titleCol, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        head.addView(brand, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-        unreadPill = Ui.pill(this, "在线", Ui.ACCENT, 0xCCE3EFFF);
-        unreadPill.setVisibility(View.INVISIBLE);
-        head.addView(unreadPill);
-
-        root.addView(head, Ui.lpW(ViewGroup.LayoutParams.WRAP_CONTENT));
+        // 顶部品牌栏改为每页大标题
 
         progBar = new Ui.Prog(this);
         root.addView(progBar.view(), Ui.lpW(ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -111,16 +87,16 @@ public class MainActivity extends Activity {
         LinearLayout navWrap = Ui.col(this);
         Ui.pad(navWrap, this, 12, 0, 12, 12);
         LinearLayout nav = Ui.row(this);
-        nav.setBackground(Ui.glassStrong(20));
+        nav.setBackground(Ui.fill(0xFF0F1013, 24));
         nav.setElevation(Ui.dp(this, 6));
         Ui.pad(nav, this, 6, 6, 6, 6);
-        final int[] iconRes = {R.drawable.ic_chat, R.drawable.ic_forum, R.drawable.ic_news,
+        final int[] iconRes = {R.drawable.ic_home, R.drawable.ic_forum, R.drawable.ic_news,
                 R.drawable.ic_bell, R.drawable.ic_user};
         for (int k = 0; k < 5; k++) {
             final int idx = k;
             LinearLayout item = Ui.col(this);
             item.setGravity(Gravity.CENTER);
-            item.setPadding(0, Ui.dp(this, 7), 0, Ui.dp(this, 7));
+            item.setPadding(Ui.dp(this, 10), Ui.dp(this, 8), Ui.dp(this, 10), Ui.dp(this, 8));
             android.widget.ImageView ico = new android.widget.ImageView(this);
             ico.setImageResource(iconRes[k]);
             ico.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
@@ -160,7 +136,8 @@ public class MainActivity extends Activity {
         cur = idx;
         for (int k = 0; k < navItems.length; k++) {
             boolean on = k == idx;
-            navIcons[k].setColorFilter(on ? Ui.ACCENT : 0xFF6E8FAE);
+            navIcons[k].setColorFilter(on ? 0xFFBFE3D1 : 0xFF6E7B75);
+            navItems[k].setBackground(on ? Ui.fill(0xFF22392E, 20) : null);
             navLabels[k].setTextColor(on ? Ui.ACCENT : Ui.SUB);
             navLabels[k].setTypeface(null, on ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
         }
@@ -172,6 +149,10 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (chatOverlay != null && chatOverlay.getVisibility() == View.VISIBLE) {
+            closeChat();
+            return;
+        }
         if (pages != null && cur >= 0 && pages[cur].onBack()) return;
         super.onBackPressed();
     }
@@ -191,6 +172,44 @@ public class MainActivity extends Activity {
 
     public void fg(Runnable r) {
         ui.post(r);
+    }
+
+    private FrameLayout chatOverlay;
+    private ChatPage chatPage;
+
+    /** 打开聊天室（二级页，覆盖在当前页上） */
+    public void openChat() {
+        if (chatPage == null) chatPage = new ChatPage(this);
+        if (chatOverlay == null) {
+            chatOverlay = new FrameLayout(this);
+            chatOverlay.setBackgroundColor(0xFF0B0B0D);
+            host.addView(chatOverlay, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        }
+        chatOverlay.removeAllViews();
+        chatOverlay.addView(chatPage.root(), new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        TextView back = Ui.tv(this, "‹ 返回", 13.5f, Ui.ACCENT_SOFT, true);
+        back.setBackground(Ui.fill(0xFF1E3A2D, 18));
+        Ui.pad(back, this, 14, 7, 14, 7);
+        FrameLayout.LayoutParams blp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        blp.leftMargin = Ui.dp(this, 16);
+        blp.topMargin = Ui.dp(this, 96);
+        back.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                closeChat();
+            }
+        });
+        chatOverlay.addView(back, blp);
+        chatOverlay.setVisibility(View.VISIBLE);
+        chatPage.onShow();
+    }
+
+    public void closeChat() {
+        if (chatPage != null) chatPage.onHide();
+        if (chatOverlay != null) chatOverlay.setVisibility(View.GONE);
     }
 
     public void progressBegin() {

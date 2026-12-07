@@ -64,6 +64,7 @@ public class MePage extends Page {
 
     /* ================= 未登录：登录 / 注册 / 找回密码 ================= */
     private void renderAuth() {
+        root.addView(Ui.hero(c, "我的", "登录后同步你的社区资料"), Ui.lpW(ViewGroup.LayoutParams.WRAP_CONTENT));
         LinearLayout card = Ui.col(c);
         card.setBackground(Ui.glassStrong(18));
         Ui.pad(card, c, 16, 16, 16, 16);
@@ -383,6 +384,7 @@ public class MePage extends Page {
 
     /* ================= 已登录：资料 ================= */
     private void renderProfile() {
+        root.addView(Ui.hero(c, "我的", "你的社区资料与帖子"), Ui.lpW(ViewGroup.LayoutParams.WRAP_CONTENT));
         final JSONObject u = Net.user;
         String display = u.optString("display", "");
         if (display.length() == 0) display = u.optString("username", "");

@@ -4,14 +4,14 @@
 set -e
 
 # ==== 按自己的环境修改 ====
-T=/data/data/com.termux/files/usr/bin          # Termux 工具目录
-AAPT=$T/aapt                                    # aapt 可执行
-JAR=$HOME/android/android.jar                   # android.jar
-R8=$HOME/android/r8.jar                         # r8.jar（含 D8）
-KS=$HOME/keys/release.keystore                  # 签名密钥
-KS_ALIAS=release
-KS_PASS=changeit                                 # 改成你自己的密码
-OUT=build/app.apk                               # 输出
+T=/data/data/com.termux/files/usr/bin
+AAPT=$T/aapt
+JAR=$HOME/android/android.jar
+R8=$HOME/android/r8.jar
+KS=$HOME/keys/tykevin.jks          # 你的签名密钥
+KS_ALIAS=tykevin
+KS_PASS_FILE=$HOME/keys/key        # 密码文件（一行，不要提交到仓库）
+OUT=build/app-release.apk
 # ========================
 
 ROOT=$(cd "$(dirname "$0")" && pwd)
@@ -36,6 +36,6 @@ echo "[4/5] 打包"
 
 echo "[5/5] 签名"
 $T/apksigner sign --ks "$KS" --ks-key-alias "$KS_ALIAS" \
-  --ks-pass "pass:$KS_PASS" --key-pass "pass:$KS_PASS" --out "$OUT" "$P/unsigned.apk"
+  --ks-pass "file:$KS_PASS_FILE" --out "$OUT" "$P/unsigned.apk"
 
 echo "完成：$OUT"

@@ -25,8 +25,10 @@ public class NotifyPage extends Page {
         LinearLayout root = Ui.col(c);
         Ui.pad(root, c, 14, 4, 14, 0);
 
+        root.addView(Ui.hero(c, "消息", "通知与回复提醒"), Ui.lpW(ViewGroup.LayoutParams.WRAP_CONTENT));
+
         LinearLayout head = Ui.row(c);
-        head.addView(Ui.tv(c, "消息通知", 15, Ui.TEXT, true));
+        head.addView(Ui.tv(c, "全部通知", 14, Ui.TEXT, true));
         head.addView(new View(c), new LinearLayout.LayoutParams(0, 1, 1f));
         TextView readAll = Ui.ghostButton(c, "全部已读");
         head.addView(readAll);

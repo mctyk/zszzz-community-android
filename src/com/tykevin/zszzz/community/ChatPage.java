@@ -40,22 +40,12 @@ public class ChatPage extends Page {
         LinearLayout root = Ui.col(c);
         Ui.pad(root, c, 14, 4, 14, 0);
 
-        LinearLayout head = Ui.row(c);
-        TextView t = Ui.tv(c, "实时聊天室", 15, Ui.TEXT, true);
-        head.addView(t);
-        View live = new View(c);
-        live.setBackground(Ui.round(0xFF35C08A));
-        live.setAlpha(1f);
-        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(Ui.dp(c, 6), Ui.dp(c, 6));
-        dlp.leftMargin = Ui.dp(c, 7);
-        head.addView(live, dlp);
-        online = Ui.tv(c, "", 11.5f, Ui.SUB, false);
-        LinearLayout.LayoutParams olp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
-        olp.leftMargin = Ui.dp(c, 8);
-        head.addView(online, olp);
-        head.addView(new View(c), new LinearLayout.LayoutParams(0, 1, 1f));
-        quotaText = Ui.tv(c, "", 10.5f, Ui.SUB, false);
+        LinearLayout head = Ui.hero(c, "聊天室", "实时聊天 · 访客也能发言");
+        online = Ui.tv(c, "", 12.5f, Ui.ACCENT_SOFT, false);
+        online.setPadding(Ui.dp(c, 20), 0, Ui.dp(c, 20), Ui.dp(c, 8));
+        head.addView(online);
+        quotaText = Ui.tv(c, "", 10.5f, Ui.DIM, false);
+        quotaText.setPadding(Ui.dp(c, 20), 0, Ui.dp(c, 20), Ui.dp(c, 4));
         head.addView(quotaText);
         root.addView(head, Ui.lpW(ViewGroup.LayoutParams.WRAP_CONTENT));
 
@@ -78,7 +68,7 @@ public class ChatPage extends Page {
         root.addView(scroll, Ui.lpWeight());
 
         LinearLayout composer = Ui.col(c);
-        composer.setBackground(Ui.glassStrong(16));
+        composer.setBackground(Ui.fill(0xFF0F1013, 24));
         Ui.pad(composer, c, 10, 8, 10, 8);
         LinearLayout.LayoutParams clp = Ui.lpW(ViewGroup.LayoutParams.WRAP_CONTENT);
         clp.bottomMargin = Ui.dp(c, 6);
@@ -110,7 +100,7 @@ public class ChatPage extends Page {
         msgInput.setHintTextColor(0x667FA8D0);
         msgInput.setMinLines(1);
         msgInput.setMaxLines(3);
-        msgInput.setBackground(Ui.fill(0x0FFFFFFF, 14));
+        msgInput.setBackground(Ui.fill(Ui.FIELD, 22));
         msgInput.setPadding(Ui.dp(c, 12), Ui.dp(c, 9), Ui.dp(c, 12), Ui.dp(c, 9));
         msgInput.setFilters(new InputFilter[]{new InputFilter.LengthFilter(300)});
         msgInput.setImeOptions(EditorInfo.IME_ACTION_SEND);
@@ -235,7 +225,7 @@ public class ChatPage extends Page {
         }
         int on = d.optInt("online", -1);
         if (on >= 0) {
-            online.setText(" · " + on + " 人在线");
+            online.setText(on + " 人在线 · 访客也能发言");
         }
         scrollToBottomIfNeeded();
     }
@@ -311,9 +301,9 @@ public class ChatPage extends Page {
         TextView txt = Ui.tv(c, content, 13.5f, mine ? 0xFFFFFFFF : Ui.TEXT, false);
         txt.setTextIsSelectable(true);
         if (mine) {
-            txt.setBackground(Ui.grad(Ui.BLUE, Ui.ACCENT, 13));
+            txt.setBackground(Ui.grad(0xFF4E8A6A, 0xFF2F6249, 18));
         } else {
-            txt.setBackground(Ui.fill(0x14FFFFFF, 13));
+            txt.setBackground(Ui.fill(Ui.BUBBLE, 18));
         }
         txt.setPadding(Ui.dp(c, 11), Ui.dp(c, 8), Ui.dp(c, 11), Ui.dp(c, 8));
         txt.setMaxWidth(Ui.dp(c, 250));

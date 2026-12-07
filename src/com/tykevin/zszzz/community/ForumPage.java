@@ -56,15 +56,13 @@ public class ForumPage extends Page {
     protected View onCreate() {
         root = new FrameLayout(c);
 
-        listPane = Ui.col(c);
-        Ui.pad(listPane, c, 14, 4, 14, 0);
-
-        LinearLayout head = Ui.row(c);
-        head.addView(Ui.tv(c, "论坛", 15, Ui.TEXT, true));
-        head.addView(new View(c), new LinearLayout.LayoutParams(0, 1, 1f));
-        TextView post = Ui.ghostButton(c, "＋ 发帖");
-        head.addView(post);
-        post.setOnClickListener(new View.OnClickListener() {
+        final android.widget.TextView fab = Ui.fab(c, "＋");
+        FrameLayout.LayoutParams flp = new FrameLayout.LayoutParams(Ui.dp(c, 54), Ui.dp(c, 54),
+                android.view.Gravity.BOTTOM | android.view.Gravity.END);
+        flp.rightMargin = Ui.dp(c, 18);
+        flp.bottomMargin = Ui.dp(c, 18);
+        root.addView(fab, flp);
+        fab.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 if (Net.user == null) {
@@ -74,7 +72,16 @@ public class ForumPage extends Page {
                 toggleEditor(true);
             }
         });
-        listPane.addView(head, Ui.lpW(ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        listPane = Ui.col(c);
+        Ui.pad(listPane, c, 14, 4, 14, 0);
+
+        listPane.addView(Ui.hero(c, "论坛", "沉淀经验，也留下故事"), Ui.lpW(ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        LinearLayout searchWrap = Ui.col(c);
+        searchWrap.setPadding(Ui.dp(c, 20), Ui.dp(c, 4), Ui.dp(c, 20), 0);
+        searchWrap.addView(Ui.searchBox(c, "搜索帖子标题（本地筛选）"));
+        listPane.addView(searchWrap, Ui.lpW(ViewGroup.LayoutParams.WRAP_CONTENT));
 
         HorizontalScrollView hs = new HorizontalScrollView(c);
         hs.setHorizontalScrollBarEnabled(false);
@@ -389,7 +396,7 @@ public class ForumPage extends Page {
         detailBody.addView(back);
 
         LinearLayout card = Ui.col(c);
-        card.setBackground(Ui.glassStrong(18));
+        card.setBackground(Ui.card());
         Ui.pad(card, c, 14, 14, 14, 14);
 
         LinearLayout meta = Ui.row(c);
@@ -543,6 +550,8 @@ public class ForumPage extends Page {
         return false;
     }
 
+    private String keyword = "";
+
     private void load(final int p) {
         if (loading) return;
         loading = true;
@@ -590,7 +599,7 @@ public class ForumPage extends Page {
         for (int k = 0; k < n; k++) {
             JSONObject t = arr.optJSONObject(k);
             if (t == null) continue;
-            stream.addView(threadCard(t));
+            stream.addView(threadCard(t, k + 1));
         }
         renderPager();
     }
@@ -621,8 +630,12 @@ public class ForumPage extends Page {
     }
 
     private View threadCard(JSONObject t) {
+        return threadCard(t, 0);
+    }
+
+    private View threadCard(JSONObject t, int seq) {
         LinearLayout card = Ui.col(c);
-        card.setBackground(Ui.glassStrong(16));
+        card.setBackground(Ui.card());
         Ui.pad(card, c, 12, 10, 12, 10);
         LinearLayout.LayoutParams clp = Ui.lpW(ViewGroup.LayoutParams.WRAP_CONTENT);
         clp.bottomMargin = Ui.dp(c, 8);
@@ -635,6 +648,12 @@ public class ForumPage extends Page {
             plp.rightMargin = Ui.dp(c, 5);
             top.addView(pin, plp);
         }
+        TextView idx = Ui.tv(c, seq > 0 ? String.format(java.util.Locale.CHINA, "%02d", seq) : "·", 11.5f, Ui.ACCENT_SOFT, true);
+        idx.setGravity(android.view.Gravity.CENTER);
+        idx.setBackground(Ui.fill(0xFF1C1F23, 9));
+        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(Ui.dp(c, 26), Ui.dp(c, 26));
+        ilp.rightMargin = Ui.dp(c, 10);
+        top.addView(idx, ilp);
         TextView title = Ui.tv(c, t.optString("title", ""), 14.5f, Ui.TEXT, true);
         title.setMaxLines(2);
         top.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
